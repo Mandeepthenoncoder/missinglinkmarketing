@@ -1,17 +1,23 @@
 """Bundle the site into one shareable HTML file: dist/missing-link.html
 
 Run from anywhere:  python3 tools/build_single_file.py
-Inlines css/styles.css, js/main.js, the favicon and every image in assets/. Fonts and the films (the hero
-pit stop and the showcase film) still load from the live site, so the file needs an internet connection when opened.
+Inlines css/styles.css, js/linked.js + js/main.js, the favicon and every image in assets/. Three.js, the fonts
+and the showcase film still load from the web (the film from the live site), so the file needs an internet connection.
 """
 import base64, mimetypes, os, re
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 read = lambda p: open(os.path.join(root, p), encoding='utf-8').read()
-html, css, main = read('index.html'), read('css/styles.css'), read('js/main.js')
+html, css, scene, main = read('index.html'), read('css/styles.css'), read('js/linked.js'), read('js/main.js')
 fav = base64.b64encode(open(os.path.join(root, 'assets/favicon.svg'), 'rb').read()).decode()
-# the hero picks its film in script; point it at the live site
-main = main.replace("'assets/hero/", "'https://mlinkm.com/assets/hero/")
+
+lines = scene.splitlines()
+imports = [l for l in lines if l.startswith('import ')]
+body = '\n'.join(l for l in lines if not l.startswith('import ')).replace('export function createLinkedScene', 'function createLinkedScene')
+# the scene keeps its own helpers in its own scope so they never clash with main.js
+scene_block = 'const createLinkedScene = (() => {\n' + body + '\nreturn createLinkedScene;\n})();'
+main = main.replace("import { createLinkedScene } from './linked.js';\n", '')
+bundle = '\n'.join(imports) + '\n\n' + scene_block + '\n\n' + main
 
 def swap(a, b):
     global html
@@ -22,7 +28,7 @@ def swap(a, b):
 swap('<link rel="stylesheet" href="css/styles.css">', '<style>\n' + css + '\n</style>')
 swap('href="assets/favicon.svg"', 'href="data:image/svg+xml;base64,' + fav + '"')
 swap('<link rel="manifest" href="site.webmanifest">\n', '')
-swap('<script src="js/main.js" defer></script>', '<script>\naddEventListener("DOMContentLoaded", () => {\n' + main + '\n});\n</script>')
+swap('<script type="module" src="js/main.js"></script>', '<script type="module">\n' + bundle + '\n</script>')
 # images become data URIs; the film is too heavy, so it streams from the live site
 LIVE = 'https://mlinkm.com/'
 mimetypes.add_type('image/webp', '.webp')

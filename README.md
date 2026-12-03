@@ -3,7 +3,7 @@
 Static site for Missing Link, integrated marketing communications, Hyderabad.
 
 - `index.html`, `css/styles.css`, `js/main.js`: the page
-- `assets/hero/`: the Missing Link film shown in the hero (1080p for desktop, 720p for phones) and its poster frame.
+- `js/linked.js`: the Three.js hero, where light spells STRATEGY, BRAND and GROWTH and then locks into the Missing Link mark (loads Three.js from a CDN). Add `?debug` to the URL and call `scene.seek(seconds)` in the console to check any moment.
 - `404.html`, `robots.txt`, `sitemap.xml`, `site.webmanifest`: hosting extras
 - `dist/missing-link.html`: the whole site bundled into one file
 

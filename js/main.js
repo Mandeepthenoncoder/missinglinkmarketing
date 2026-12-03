@@ -1,3 +1,5 @@
+import { createLinkedScene } from './linked.js';
+
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const html = document.documentElement;
@@ -6,55 +8,50 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 const canHover = window.matchMedia('(hover: hover)').matches;
 
 // =========================================================
-// Hero: the Missing Link film comes first and plays once, muted (it has no sound), holding on its
-// end card; the headline arrives under it. Play/Pause and Replay sit on the film.
+// Hero: words become the link. The copy arrives while light spells STRATEGY, BRAND and GROWTH;
+// "Linked." lands as the particles lock into the Missing Link mark.
 // =========================================================
 const hero = $('.hero');
 const header = $('.site-header');
-const film = $('#hero-film');
-const toggle = $('[data-film="toggle"]');
-const replay = $('[data-film="replay"]');
+const canvas = $('#linked-canvas');
+const replay = $('.hero-replay');
 const stage = (n) => hero.classList.add(`s${n}`);
+const finish = () => { ['s1', 's2', 's3'].forEach((c) => hero.classList.add(c)); header.classList.add('is-ready'); };
 
-// a lighter file on small screens
-film.src = window.matchMedia('(min-width: 48rem)').matches ? 'assets/hero/missing-link-film-1080.mp4' : 'assets/hero/missing-link-film-720.mp4';
-const syncToggle = () => { toggle.textContent = film.paused ? 'Play' : 'Pause'; };
-film.addEventListener('play', syncToggle);
-film.addEventListener('pause', syncToggle);
-film.addEventListener('ended', () => { toggle.hidden = true; replay.hidden = false; });
-let userPaused = false;
-toggle.addEventListener('click', () => {
-  if (film.paused) { userPaused = false; wantsPlay = true; startFilm(); } else { userPaused = true; film.pause(); }
-});
-replay.addEventListener('click', () => {
-  replay.hidden = true;
-  toggle.hidden = false;
-  userPaused = false;
-  film.currentTime = 0;
-  startFilm();
-});
-
-if (reducedMotion) {
-  // everything in place, and the film waits for a press of Play
-  ['s1', 's2', 's3'].forEach((c) => hero.classList.add(c));
-  header.classList.add('is-ready');
-} else {
-  setTimeout(() => stage(1), 150);
-  setTimeout(() => header.classList.add('is-ready'), 500);
-  setTimeout(() => stage(2), 900);
-  setTimeout(() => stage(3), 1500);
-  // the film starts once it has faded in (or when it first scrolls into view);
-  // if the browser blocks autoplay, Play stays on it
-  setTimeout(() => { wantsPlay = true; if (filmVisible) startFilm(); }, 700);
+let scene = null;
+try {
+  scene = createLinkedScene(canvas, {
+    reducedMotion,
+    onBeat: (name) => { if (name === 'lock') stage(3); if (name === 'end') replay.hidden = false; },
+  });
+} catch (err) {
+  console.warn('WebGL unavailable, showing the static logo', err);
 }
-let wantsPlay = false, filmVisible = false;
-function startFilm() { const p = film.play(); if (p && p.catch) p.catch(syncToggle); }
-// play only while the film is on screen, unless the visitor paused it
-new IntersectionObserver(([en]) => {
-  filmVisible = en.isIntersecting;
-  if (!filmVisible) film.pause();
-  else if (wantsPlay && !userPaused && !film.ended) startFilm();
-}, { threshold: 0.25 }).observe(film);
+if (!scene) {
+  canvas.hidden = true;
+  $('.hero-fallback').classList.add('is-on');
+  finish();
+} else if (reducedMotion) finish();
+else {
+  setTimeout(() => stage(1), 400);
+  setTimeout(() => header.classList.add('is-ready'), 800);
+  setTimeout(() => stage(2), 1500);
+}
+if (scene) {
+  if (location.search.includes('debug')) window.scene = scene;
+  replay.addEventListener('click', () => { replay.hidden = true; hero.classList.remove('s3'); scene.replay(); });
+  // the cursor scatters the particles
+  hero.addEventListener('pointermove', (e) => {
+    const r = hero.getBoundingClientRect();
+    scene.state.mouseX = ((e.clientX - r.left) / r.width) * 2 - 1;
+    scene.state.mouseY = -(((e.clientY - r.top) / r.height) * 2 - 1);
+    scene.state.pointer = true;
+  });
+  hero.addEventListener('pointerleave', () => { scene.state.pointer = false; });
+  hero.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') scene.state.pointer = false; });
+  // the scene only renders while the hero is on screen
+  new IntersectionObserver(([en]) => scene.setActive(en.isIntersecting)).observe(hero);
+}
 
 // the header sits on the night hero, then turns to paper once the hero has scrolled away
 new IntersectionObserver(([en]) => {

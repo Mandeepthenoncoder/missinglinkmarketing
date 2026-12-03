@@ -22,8 +22,15 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Michroma&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -74,29 +81,25 @@
 
 <main id="main">
 
-  <!-- Hero: the Missing Link film comes first, the headline under it. A rocket will not launch until its missing link is fitted. -->
+  <!-- Hero: words become the link. Light spells STRATEGY, BRAND and GROWTH, then locks into the Missing Link mark. -->
   <section class="hero" id="top" aria-labelledby="hero-title">
+    <canvas id="linked-canvas" aria-label="Particles of light spell Strategy, then Brand, then Growth, then spiral together into the Missing Link logo. Move the cursor to scatter them." role="img"></canvas>
+    <div class="hero-fallback" aria-hidden="true">
+      <svg viewBox="0 0 100 50"><use href="#ml-mark"/></svg>
+    </div>
+    <button class="hero-replay" type="button" hidden>Replay</button>
     <div class="container hero-inner">
-      <figure class="hero-film">
-        <video id="hero-film" muted playsinline preload="metadata" poster="assets/hero/missing-link-film-poster.webp" aria-label="An animated film: a rocket counts down but will not launch, and the screen reads Link missing. A crew member fits the Missing Link badge, the rocket turns blue and magenta and lifts off, ending on the Missing Link logo and the line The Missing Link Between Brands and Growth."></video>
-        <div class="hero-film-controls">
-          <button class="hero-film-btn" type="button" data-film="toggle">Play</button>
-          <button class="hero-film-btn" type="button" data-film="replay" hidden>Replay</button>
-        </div>
-      </figure>
-      <div class="hero-copy">
-        <h1 class="hero-title" id="hero-title">
-          <span class="ln">Strategy. Brand. Growth.</span>
-          <span class="ln ln-accent">Linked.</span>
-        </h1>
-        <div class="hero-foot">
-          <p class="lead hero-lead">We find where strategy, brand and growth have drifted apart, and link them back together.</p>
-          <div class="hero-cta">
-            <p class="hero-cta-line">Every business has a missing link.</p>
-            <div class="hero-actions">
-              <a class="btn btn-primary" href="#diagnostic">Let’s find yours</a>
-              <a class="btn btn-ghost" href="#work">See our work</a>
-            </div>
+      <h1 class="hero-title" id="hero-title">
+        <span class="ln">Strategy. Brand. Growth.</span>
+        <span class="ln ln-accent">Linked.</span>
+      </h1>
+      <div class="hero-foot">
+        <p class="lead hero-lead">We find where strategy, brand and growth have drifted apart, and link them back together.</p>
+        <div class="hero-cta">
+          <p class="hero-cta-line">Every business has a missing link.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#diagnostic">Let’s find yours</a>
+            <a class="btn btn-ghost" href="#work">See our work</a>
           </div>
         </div>
       </div>
@@ -405,6 +408,6 @@
   </div>
 </footer>
 
-<script src="js/main.js" defer></script>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>

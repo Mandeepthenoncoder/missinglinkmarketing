@@ -1,4 +1,4 @@
-import { createLinkedScene } from './linked.js';
+import { createStory } from './story.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -8,55 +8,25 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 const canHover = window.matchMedia('(hover: hover)').matches;
 
 // =========================================================
-// Hero: words become the link. The copy arrives while light spells STRATEGY, BRAND and GROWTH;
-// "Linked." lands as the particles lock into the Missing Link mark.
+// Hero: a sketchbook story, written word by word, with a pencil sketch beside each line (js/story.js).
+// The buttons arrive when the Missing Link mark has been inked.
 // =========================================================
 const hero = $('.hero');
 const header = $('.site-header');
-const canvas = $('#linked-canvas');
 const replay = $('.hero-replay');
-const stage = (n) => hero.classList.add(`s${n}`);
-const finish = () => { ['s1', 's2', 's3'].forEach((c) => hero.classList.add(c)); header.classList.add('is-ready'); };
+const tale = createStory({
+  story: $('.story'),
+  sketch: $('.sketch'),
+  onDone: () => { hero.classList.add('is-done'); replay.hidden = false; },
+});
+setTimeout(() => header.classList.add('is-ready'), 200);
+const start = () => (reducedMotion ? tale.finish() : tale.play());
+// wait for the handwriting font, so the words do not change shape as they are written
+(document.fonts && document.fonts.load ? Promise.race([document.fonts.load('500 40px Caveat'), new Promise((r) => setTimeout(r, 1500))]) : Promise.resolve())
+  .then(() => setTimeout(start, reducedMotion ? 0 : 450));
+replay.addEventListener('click', () => { replay.hidden = true; hero.classList.remove('is-done'); tale.play(); });
+if (location.search.includes('debug')) window.tale = tale;
 
-let scene = null;
-try {
-  scene = createLinkedScene(canvas, {
-    reducedMotion,
-    onBeat: (name) => { if (name === 'lock') stage(3); if (name === 'end') replay.hidden = false; },
-  });
-} catch (err) {
-  console.warn('WebGL unavailable, showing the static logo', err);
-}
-if (!scene) {
-  canvas.hidden = true;
-  $('.hero-fallback').classList.add('is-on');
-  finish();
-} else if (reducedMotion) finish();
-else {
-  setTimeout(() => stage(1), 400);
-  setTimeout(() => header.classList.add('is-ready'), 800);
-  setTimeout(() => stage(2), 1500);
-}
-if (scene) {
-  if (location.search.includes('debug')) window.scene = scene;
-  replay.addEventListener('click', () => { replay.hidden = true; hero.classList.remove('s3'); scene.replay(); });
-  // the cursor scatters the particles
-  hero.addEventListener('pointermove', (e) => {
-    const r = hero.getBoundingClientRect();
-    scene.state.mouseX = ((e.clientX - r.left) / r.width) * 2 - 1;
-    scene.state.mouseY = -(((e.clientY - r.top) / r.height) * 2 - 1);
-    scene.state.pointer = true;
-  });
-  hero.addEventListener('pointerleave', () => { scene.state.pointer = false; });
-  hero.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') scene.state.pointer = false; });
-  // the scene only renders while the hero is on screen
-  new IntersectionObserver(([en]) => scene.setActive(en.isIntersecting)).observe(hero);
-}
-
-// the header sits on the night hero, then turns to paper once the hero has scrolled away
-new IntersectionObserver(([en]) => {
-  header.dataset.tone = en.isIntersecting ? 'night' : 'paper';
-}, { rootMargin: '-72px 0px 0px 0px', threshold: 0 }).observe(hero);
 
 // =========================================================
 // Reveal once, from a visible default; siblings follow one another

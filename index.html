@@ -74,32 +74,32 @@
 
 <main id="main">
 
-  <!-- Hero: a pit stop film plays once, on load. A puncture brings the car in, the new tyre will not go on right
-       until the Missing Link crew member fits it, the car rejoins, takes the lead, and the circuit turns out to be the logo. -->
+  <!-- Hero: the headline beside the Missing Link film. A rocket will not launch until its missing link is fitted. -->
   <section class="hero" id="top" aria-labelledby="hero-title">
-    <div class="hero-film">
-      <video id="pit-film" muted playsinline preload="auto" poster="assets/hero/pit-start.webp" aria-label="A race car with a puncture limps into its pit box. The crew struggle to fit the new tyre until the Missing Link crew member seats it perfectly. The car rejoins the race, overtakes its rivals to take the lead, and the camera rises to show the circuit is shaped like the Missing Link logo."></video>
-      <img class="hero-still" src="assets/hero/pit-end.webp" alt="" width="1600" height="900" decoding="async">
-    </div>
-    <div class="hero-film-controls">
-      <button class="hero-sound" type="button" aria-pressed="false">Sound on</button>
-      <button class="hero-replay" type="button" hidden>Replay</button>
-    </div>
     <div class="container hero-inner">
-      <h1 class="hero-title" id="hero-title">
-        <span class="ln">Strategy. Brand. Growth.</span>
-        <span class="ln ln-accent">Linked.</span>
-      </h1>
-      <div class="hero-foot">
-        <p class="lead hero-lead">We find where strategy, brand and growth have drifted apart, and link them back together.</p>
-        <div class="hero-cta">
-          <p class="hero-cta-line">Every business has a missing link.</p>
-          <div class="hero-actions">
-          <a class="btn btn-primary" href="#diagnostic">Let’s find yours</a>
-          <a class="btn btn-ghost" href="#work">See our work</a>
+      <div class="hero-copy">
+        <h1 class="hero-title" id="hero-title">
+          <span class="ln">Strategy. Brand. Growth.</span>
+          <span class="ln ln-accent">Linked.</span>
+        </h1>
+        <div class="hero-foot">
+          <p class="lead hero-lead">We find where strategy, brand and growth have drifted apart, and link them back together.</p>
+          <div class="hero-cta">
+            <p class="hero-cta-line">Every business has a missing link.</p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#diagnostic">Let’s find yours</a>
+              <a class="btn btn-ghost" href="#work">See our work</a>
+            </div>
           </div>
         </div>
       </div>
+      <figure class="hero-film">
+        <video id="hero-film" muted playsinline preload="metadata" poster="assets/hero/missing-link-film-poster.webp" aria-label="An animated film: a rocket counts down but will not launch, and the screen reads Link missing. A crew member fits the Missing Link badge, the rocket turns blue and magenta and lifts off, ending on the Missing Link logo and the line The Missing Link Between Brands and Growth."></video>
+        <div class="hero-film-controls">
+          <button class="hero-film-btn" type="button" data-film="toggle">Play</button>
+          <button class="hero-film-btn" type="button" data-film="replay" hidden>Replay</button>
+        </div>
+      </figure>
     </div>
   </section>
 

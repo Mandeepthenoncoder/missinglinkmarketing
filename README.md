@@ -3,7 +3,7 @@
 Static site for Missing Link, integrated marketing communications, Hyderabad.
 
 - `index.html`, `css/styles.css`, `js/main.js`: the page
-- `assets/hero/`: the hero pit stop film (1080p for desktop, 720p for phones), its poster and its closing still. The film was generated with Seedance 2.5; `js/main.js` times the headline and the logo to its beats.
+- `assets/hero/`: the Missing Link film shown in the hero (1080p for desktop, 720p for phones) and its poster frame.
 - `404.html`, `robots.txt`, `sitemap.xml`, `site.webmanifest`: hosting extras
 - `dist/missing-link.html`: the whole site bundled into one file
 

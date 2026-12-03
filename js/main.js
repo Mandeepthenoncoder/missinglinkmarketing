@@ -6,67 +6,55 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 const canHover = window.matchMedia('(hover: hover)').matches;
 
 // =========================================================
-// Hero: the pit stop film plays once, on load, muted (a button turns the sound on).
-// The copy lands on the film's beats: the problem while the stop goes wrong, "Linked." as the tyre
-// is fitted right, and once the circuit is revealed as the logo, the film settles above the headline.
+// Hero: the headline arrives, then the Missing Link film plays once, muted (it has no sound),
+// and holds on its end card. Play/Pause and Replay sit on the film.
 // =========================================================
-const BEAT = { lock: 7.0, rise: 13.2 }; // seconds into the 15 s film: the light goes green, the logo circuit is complete
 const hero = $('.hero');
 const header = $('.site-header');
-const film = $('#pit-film');
-const replay = $('.hero-replay');
-const sound = $('.hero-sound');
+const film = $('#hero-film');
+const toggle = $('[data-film="toggle"]');
+const replay = $('[data-film="replay"]');
 const stage = (n) => hero.classList.add(`s${n}`);
 
-function finale() {
-  hero.classList.add('s1', 's2', 's3', 'is-done');
+// a lighter file on small screens
+film.src = window.matchMedia('(min-width: 48rem)').matches ? 'assets/hero/missing-link-film-1080.mp4' : 'assets/hero/missing-link-film-720.mp4';
+const syncToggle = () => { toggle.textContent = film.paused ? 'Play' : 'Pause'; };
+film.addEventListener('play', syncToggle);
+film.addEventListener('pause', syncToggle);
+film.addEventListener('ended', () => { toggle.hidden = true; replay.hidden = false; });
+let userPaused = false;
+toggle.addEventListener('click', () => {
+  if (film.paused) { userPaused = false; wantsPlay = true; startFilm(); } else { userPaused = true; film.pause(); }
+});
+replay.addEventListener('click', () => {
+  replay.hidden = true;
+  toggle.hidden = false;
+  userPaused = false;
+  film.currentTime = 0;
+  startFilm();
+});
+
+if (reducedMotion) {
+  // everything in place, and the film waits for a press of Play
+  ['s1', 's2', 's3'].forEach((c) => hero.classList.add(c));
   header.classList.add('is-ready');
+} else {
+  setTimeout(() => stage(1), 300);
+  setTimeout(() => header.classList.add('is-ready'), 700);
+  setTimeout(() => stage(2), 1100);
+  setTimeout(() => stage(3), 1700);
+  // the film starts once it has faded in (or when it first scrolls into view);
+  // if the browser blocks autoplay, Play stays on it
+  setTimeout(() => { wantsPlay = true; if (filmVisible) startFilm(); }, 1500);
 }
-function showEnd() { // no film: the closing still of the logo circuit, everything in place
-  film.pause();
-  hero.classList.add('is-still');
-  sound.hidden = true;
-  finale();
-}
-
-if (reducedMotion) showEnd();
-else {
-  // a lighter file on small screens
-  film.src = window.matchMedia('(min-width: 48rem)').matches ? 'assets/hero/pitstop-1080.mp4' : 'assets/hero/pitstop-720.mp4';
-  const beats = [
-    [0.3, () => stage(1)], [0.7, () => header.classList.add('is-ready')], [1.3, () => stage(2)],
-    [BEAT.lock, () => stage(3)], [BEAT.rise, () => hero.classList.add('is-done')],
-  ].map(([at, fn]) => ({ at, fn, done: false }));
-  const tick = () => {
-    beats.forEach((b) => { if (!b.done && film.currentTime >= b.at) { b.done = true; b.fn(); } });
-    if (!film.paused && !film.ended) requestAnimationFrame(tick);
-  };
-  film.addEventListener('play', () => requestAnimationFrame(tick));
-  film.addEventListener('ended', () => { finale(); replay.hidden = false; sound.hidden = true; });
-  // if the browser will not autoplay (low power mode, data saver), show the finished frame instead
-  const start = film.play();
-  if (start && start.catch) start.catch(showEnd);
-  setTimeout(() => { if (film.currentTime === 0 && !film.ended) showEnd(); }, 5000);
-
-  replay.addEventListener('click', () => {
-    replay.hidden = true;
-    sound.hidden = false;
-    hero.classList.remove('is-done', 's3', 'is-still');
-    beats.forEach((b) => { b.done = b.at < BEAT.lock; });
-    film.currentTime = 0;
-    film.play();
-  });
-  sound.addEventListener('click', () => {
-    film.muted = !film.muted;
-    sound.setAttribute('aria-pressed', String(!film.muted));
-    sound.textContent = film.muted ? 'Sound on' : 'Sound off';
-  });
-  // pause off screen, carry on when it comes back
-  new IntersectionObserver(([en]) => {
-    if (!en.isIntersecting) film.pause();
-    else if (!film.ended && !hero.classList.contains('is-still') && film.currentTime > 0) film.play();
-  }).observe(hero);
-}
+let wantsPlay = false, filmVisible = false;
+function startFilm() { const p = film.play(); if (p && p.catch) p.catch(syncToggle); }
+// play only while the film is on screen, unless the visitor paused it
+new IntersectionObserver(([en]) => {
+  filmVisible = en.isIntersecting;
+  if (!filmVisible) film.pause();
+  else if (wantsPlay && !userPaused && !film.ended) startFilm();
+}, { threshold: 0.25 }).observe(film);
 
 // the header sits on the night hero, then turns to paper once the hero has scrolled away
 new IntersectionObserver(([en]) => {

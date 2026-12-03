@@ -6,8 +6,8 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 const canHover = window.matchMedia('(hover: hover)').matches;
 
 // =========================================================
-// Hero: the headline arrives, then the Missing Link film plays once, muted (it has no sound),
-// and holds on its end card. Play/Pause and Replay sit on the film.
+// Hero: the Missing Link film comes first and plays once, muted (it has no sound), holding on its
+// end card; the headline arrives under it. Play/Pause and Replay sit on the film.
 // =========================================================
 const hero = $('.hero');
 const header = $('.site-header');
@@ -39,13 +39,13 @@ if (reducedMotion) {
   ['s1', 's2', 's3'].forEach((c) => hero.classList.add(c));
   header.classList.add('is-ready');
 } else {
-  setTimeout(() => stage(1), 300);
-  setTimeout(() => header.classList.add('is-ready'), 700);
-  setTimeout(() => stage(2), 1100);
-  setTimeout(() => stage(3), 1700);
+  setTimeout(() => stage(1), 150);
+  setTimeout(() => header.classList.add('is-ready'), 500);
+  setTimeout(() => stage(2), 900);
+  setTimeout(() => stage(3), 1500);
   // the film starts once it has faded in (or when it first scrolls into view);
   // if the browser blocks autoplay, Play stays on it
-  setTimeout(() => { wantsPlay = true; if (filmVisible) startFilm(); }, 1500);
+  setTimeout(() => { wantsPlay = true; if (filmVisible) startFilm(); }, 700);
 }
 let wantsPlay = false, filmVisible = false;
 function startFilm() { const p = film.play(); if (p && p.catch) p.catch(syncToggle); }

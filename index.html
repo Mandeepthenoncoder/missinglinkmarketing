@@ -74,34 +74,22 @@
 
 <main id="main">
 
-  <!-- Hero: a sketchbook story in two voices. Crooked handwritten notes (strategy and brand pulling apart,
-       growth stuck in the gap) snap into line; the answer is set in type, ending on the headline, while a pencil
-       sketch grows a plant and then inks the Missing Link mark. -->
+  <!-- Hero: a sum with a blank in it. Strategy + Brand + ____ = Growth. The usual fixes are pencilled into the
+       blank and crossed out; then the Missing Link mark is sketched and inked in as the answer. -->
   <section class="hero" id="top" aria-labelledby="hero-title">
     <div class="container hero-inner">
-      <svg class="sketch" viewBox="0 0 600 520" aria-hidden="true">
-        <defs>
-          <filter id="sk-grain" x="-5%" y="-5%" width="110%" height="110%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/>
-            <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/>
-          </filter>
-        </defs>
-      </svg>
-      <div class="story">
-        <div class="notes">
-          <p class="story-line note n1"><span class="key k-strategy">Strategy</span> points one way.</p>
-          <p class="story-line note n2"><span class="key k-brand">Brand</span> pulls another.</p>
-          <p class="story-line note n3"><span class="key k-growth">Growth</span> stalls in the <span class="gap">gap.</span></p>
-          <svg class="notes-ink" aria-hidden="true"></svg>
-        </div>
-        <div class="resolve">
-          <p class="story-line">We bring them into line,</p>
-          <p class="story-line">so every move pushes the same way.</p>
-          <p class="story-line">That’s when growth compounds.</p>
-        </div>
-        <h1 class="story-line story-head" id="hero-title">Every business has a <span class="key k-link">missing link</span>.</h1>
-        <p class="story-line story-lead">We find yours, and stay till it works.</p>
-      </div>
+      <p class="sum" role="img" aria-label="Strategy plus brand plus a blank equals growth. The usual fixes are crossed out, and the blank is filled by the Missing Link mark.">
+        <span class="sum-part"><span class="t">Strategy</span> <span class="t op">+</span> <span class="t">Brand</span></span>
+        <span class="sum-part"><span class="t op">+</span> <span class="t blank"><span class="blank-q">?</span><span class="blank-guess"><span class="g"></span></span><svg class="blank-mark" viewBox="0 0 100 50"><g class="blank-sketch"></g><g class="mk"><path class="lg-l" pathLength="1" d="M36.5 15.5 L29 8 Q25 4 21 8 L8 21 Q4 25 8 29 L21 42 Q25 46 29 42 L36.5 34.5" fill="none" stroke="url(#mlg-l)" stroke-width="9.5" stroke-linejoin="round"/><path class="lg-r" pathLength="1" d="M63.5 34.5 L71 42 Q75 46 79 42 L92 29 Q96 25 92 21 L79 8 Q75 4 71 8 L63.5 15.5" fill="none" stroke="url(#mlg-r)" stroke-width="9.5" stroke-linejoin="round"/><g class="lg-s" fill="none" stroke="url(#mlg-s)" stroke-width="2.3" stroke-linecap="round"><path d="M38.25 30.35 L43.35 36.05"/><path d="M41.93 27.07 L47.03 32.77"/><path d="M45.61 23.79 L50.71 29.49"/><path d="M49.29 20.51 L54.39 26.21"/><path d="M52.97 17.23 L58.07 22.93"/><path d="M56.65 13.95 L61.75 19.65"/></g></g></svg></span> <span class="t op">=</span> <span class="t growth">Growth</span></span>
+      </p>
+      <ul class="tried" aria-label="What most businesses try first">
+        <li>more ads</li>
+        <li>a new logo</li>
+        <li>another agency</li>
+        <li>more posts</li>
+      </ul>
+      <h1 class="hero-title" id="hero-title">Every business has a <span class="k-link">missing link</span>.</h1>
+      <p class="lead hero-lead">We find yours, and stay till it works.</p>
       <div class="hero-cta">
         <div class="hero-actions">
           <a class="btn btn-primary" href="#diagnostic">Let’s find yours</a>

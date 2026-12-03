@@ -8,17 +8,13 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 const canHover = window.matchMedia('(hover: hover)').matches;
 
 // =========================================================
-// Hero: a sketchbook story in two voices (js/story.js). The buttons are there from the start;
-// a click on the story, a scroll or a key press skips straight to the finished page.
+// Hero: a sum with a blank in it (js/story.js). The buttons are there from the start;
+// a click on the hero, a scroll or a key press skips straight to the finished page.
 // =========================================================
 const hero = $('.hero');
 const header = $('.site-header');
 const replay = $('.hero-replay');
-const tale = createStory({
-  story: $('.story'),
-  sketch: $('.sketch'),
-  onDone: () => { hero.classList.add('is-done'); replay.hidden = false; },
-});
+const tale = createStory({ hero, onDone: () => { replay.hidden = false; } });
 setTimeout(() => header.classList.add('is-ready'), 200);
 setTimeout(() => hero.classList.add('cta-on'), reducedMotion ? 0 : 900);
 let skipped = false;
@@ -26,10 +22,10 @@ const start = () => (reducedMotion || skipped ? tale.finish() : tale.play());
 // wait for the handwriting font, so the words do not change shape as they are written
 (document.fonts && document.fonts.load ? Promise.race([document.fonts.load('500 40px Caveat'), new Promise((r) => setTimeout(r, 1500))]) : Promise.resolve())
   .then(() => setTimeout(start, reducedMotion ? 0 : 350));
-replay.addEventListener('click', () => { replay.hidden = true; hero.classList.remove('is-done'); tale.play(); });
+replay.addEventListener('click', () => { replay.hidden = true; skipped = false; tale.play(); });
 
 // skip: once someone clicks the story, scrolls or presses a key, show the finished page
-const skip = () => { if (skipped || tale.done || hero.classList.contains('is-done')) return; skipped = true; tale.finish(); };
+const skip = () => { if (skipped || tale.done) return; skipped = true; tale.finish(); };
 hero.addEventListener('click', (e) => { if (!e.target.closest('a, button')) skip(); });
 window.addEventListener('wheel', skip, { passive: true, once: true });
 window.addEventListener('touchmove', skip, { passive: true, once: true });

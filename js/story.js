@@ -1,12 +1,13 @@
 // The hero story: a pen writes it word by word, and beside each line a pencil sketch draws itself.
-//   Strategy points one way.        a pencil arrow, one way
-//   Brand pulls another.             a second arrow, another way
-//   Growth waits in between.         a small seedling between them
-//   Line them up,                    the two arrows swing round to point the same way
-//   and they move as one.            a bold pen arrow joins them
-//   That's growth.                   the seedling grows up into the arrow
-//   We find the missing link,        the logo, sketched in pencil
-//   and work towards it, with you.   the real logo inks over the sketch in the brand colours
+//   Strategy points one way.                 a pencil arrow, one way
+//   Brand pulls another.                      a second arrow, another way
+//   Growth stalls in the gap.                 a small seedling between them
+//   We bring them into line,                  the two arrows swing round to point the same way
+//   so every move pushes the same way.        a bold pen arrow joins them
+//   That's when growth compounds.             the seedling grows up into the arrow
+//   Every business has a missing link.        the logo, sketched in pencil
+//   We find yours, and stay till it works.    the real logo inks over the sketch in the brand colours
+// The wording lives in index.html (.story-line); this file only times it.
 const NS = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs = {}, parent = null) => {
   const e = document.createElementNS(NS, tag);

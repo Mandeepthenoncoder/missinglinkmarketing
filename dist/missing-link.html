@@ -227,7 +227,7 @@ img, svg { max-width: 100%; }
   padding-top: calc(var(--header-h) + 32px); padding-bottom: clamp(40px, 7vh, 80px);
 }
 .sketch { display: block; width: 100%; height: auto; max-height: 42svh; margin-inline: auto; overflow: visible; }
-.story { font-family: Caveat, "Segoe Print", "Bradley Hand", cursive; font-weight: 500; font-size: clamp(1.75rem, 1.1rem + 2.1vw, 3.15rem); line-height: 1.12; color: var(--ink); }
+.story { font-family: Caveat, "Segoe Print", "Bradley Hand", cursive; font-weight: 500; font-size: clamp(1.7rem, 1.05rem + 1.9vw, 2.85rem); line-height: 1.12; color: var(--ink); }
 .story-line { margin: 0; transition: opacity .6s var(--ease-out); }
 .story .key { font-weight: 700; }
 .k-strategy { color: var(--k-strategy); }
@@ -246,7 +246,7 @@ img, svg { max-width: 100%; }
 }
 .hero-replay:hover { border-color: var(--ink-soft); }
 @media (min-width: 60rem) {
-  .hero-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); column-gap: var(--space-2xl); align-items: center; }
+  .hero-inner { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: var(--space-xl); align-items: center; }
   .story { grid-column: 1; grid-row: 1; align-self: end; }
   .hero-cta { grid-column: 1; grid-row: 2; align-self: start; }
   .sketch { grid-column: 2; grid-row: 1 / span 2; max-height: 72svh; }
@@ -600,8 +600,9 @@ html:not(.js) .builder-status { display: none; }
 
 <main id="main">
 
-  <!-- Hero: a sketchbook story. A pen writes it word by word; beside each line a pencil sketch draws itself,
-       until strategy, brand and growth line up, and the Missing Link mark is inked in the brand colours. -->
+  <!-- Hero: a sketchbook story. A pen writes it word by word; beside each line a pencil sketch draws itself:
+       strategy and brand pull apart, growth stalls in the gap; lined up they push one way, growth compounds,
+       and the Missing Link mark is inked in the brand colours. -->
   <section class="hero" id="top" aria-labelledby="hero-title">
     <h1 class="vh" id="hero-title">Strategy. Brand. Growth. Linked.</h1>
     <div class="container hero-inner">
@@ -616,12 +617,12 @@ html:not(.js) .builder-status { display: none; }
       <div class="story">
         <p class="story-line"><span class="key k-strategy">Strategy</span> points one way.</p>
         <p class="story-line"><span class="key k-brand">Brand</span> pulls another.</p>
-        <p class="story-line"><span class="key k-growth">Growth</span> waits in between.</p>
-        <p class="story-line">Line them up,</p>
-        <p class="story-line">and they move as one.</p>
-        <p class="story-line">That’s growth.</p>
-        <p class="story-line">We find the <span class="key k-link">missing link</span>,</p>
-        <p class="story-line">and work towards it, with you.</p>
+        <p class="story-line"><span class="key k-growth">Growth</span> stalls in the gap.</p>
+        <p class="story-line">We bring them into line,</p>
+        <p class="story-line">so every move pushes the same way.</p>
+        <p class="story-line">That’s when growth compounds.</p>
+        <p class="story-line">Every business has a <span class="key k-link">missing link</span>.</p>
+        <p class="story-line">We find yours, and stay till it works.</p>
       </div>
       <div class="hero-cta">
         <div class="hero-actions">
@@ -940,14 +941,15 @@ html:not(.js) .builder-status { display: none; }
 
 const createStory = (() => {
 // The hero story: a pen writes it word by word, and beside each line a pencil sketch draws itself.
-//   Strategy points one way.        a pencil arrow, one way
-//   Brand pulls another.             a second arrow, another way
-//   Growth waits in between.         a small seedling between them
-//   Line them up,                    the two arrows swing round to point the same way
-//   and they move as one.            a bold pen arrow joins them
-//   That's growth.                   the seedling grows up into the arrow
-//   We find the missing link,        the logo, sketched in pencil
-//   and work towards it, with you.   the real logo inks over the sketch in the brand colours
+//   Strategy points one way.                 a pencil arrow, one way
+//   Brand pulls another.                      a second arrow, another way
+//   Growth stalls in the gap.                 a small seedling between them
+//   We bring them into line,                  the two arrows swing round to point the same way
+//   so every move pushes the same way.        a bold pen arrow joins them
+//   That's when growth compounds.             the seedling grows up into the arrow
+//   Every business has a missing link.        the logo, sketched in pencil
+//   We find yours, and stay till it works.    the real logo inks over the sketch in the brand colours
+// The wording lives in index.html (.story-line); this file only times it.
 const NS = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs = {}, parent = null) => {
   const e = document.createElementNS(NS, tag);

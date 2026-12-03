@@ -1,4 +1,4 @@
-import { createChainScene } from './scene.js';
+import { createStory } from './story.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -8,67 +8,25 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 const canHover = window.matchMedia('(hover: hover)').matches;
 
 // =========================================================
-// Hero: the chain completes itself once, on load
+// Hero: a sketchbook story, written word by word, with a pencil sketch beside each line (js/story.js).
+// The buttons arrive when the Missing Link mark has been inked.
 // =========================================================
 const hero = $('.hero');
 const header = $('.site-header');
-const canvas = $('#chain-canvas');
-let chain = null;
-try {
-  chain = createChainScene(canvas, { reducedMotion });
-} catch (err) {
-  console.warn('WebGL unavailable, showing the static logo', err);
-  canvas.hidden = true;
-  $('.hero-fallback').classList.add('is-on');
-}
+const replay = $('.hero-replay');
+const tale = createStory({
+  story: $('.story'),
+  sketch: $('.sketch'),
+  onDone: () => { hero.classList.add('is-done'); replay.hidden = false; },
+});
+setTimeout(() => header.classList.add('is-ready'), 200);
+const start = () => (reducedMotion ? tale.finish() : tale.play());
+// wait for the handwriting font, so the words do not change shape as they are written
+(document.fonts && document.fonts.load ? Promise.race([document.fonts.load('500 40px Caveat'), new Promise((r) => setTimeout(r, 1500))]) : Promise.resolve())
+  .then(() => setTimeout(start, reducedMotion ? 0 : 450));
+replay.addEventListener('click', () => { replay.hidden = true; hero.classList.remove('is-done'); tale.play(); });
+if (location.search.includes('debug')) window.tale = tale;
 
-function stage(n) { hero.classList.add(`s${n}`); }
-
-if (reducedMotion || !window.gsap) {
-  ['s1', 's2', 's3'].forEach((c) => hero.classList.add(c));
-  header.classList.add('is-ready');
-  if (chain) { chain.state.intro = 1; chain.state.progress = 1; }
-} else {
-  const { gsap } = window;
-  const tl = gsap.timeline({ delay: 0.2 });
-  // 1. the two chains slide in from the sides, a gap between them
-  if (chain) tl.to(chain.state, { intro: 1, duration: 2, ease: 'power3.out' }, 0);
-  // 2. the headline and the header arrive while they settle
-  tl.add(() => stage(1), 0.45)
-    .add(() => header.classList.add('is-ready'), 0.8)
-    .add(() => stage(2), 1.2);
-  // 3. the magenta link flies in and locks; the answer line lands with it
-  if (chain) {
-    tl.to(chain.state, {
-      progress: 1, duration: 3.4, ease: 'power1.inOut',
-      onUpdate() { if (chain.state.progress > 0.8) stage(3); },
-    }, 0.7);
-  } else tl.add(() => stage(3), 2.6);
-}
-
-// hint that follows the cursor over the chain, and a little parallax
-if (chain) {
-  const chip = $('.cursor-chip');
-  canvas.addEventListener('chainhover', (e) => {
-    chip.textContent = e.detail === 'key' ? 'Click to pulse the link' : 'Drag to turn';
-    chip.classList.toggle('is-on', Boolean(e.detail));
-    chip.classList.toggle('is-key', e.detail === 'key');
-  });
-  hero.addEventListener('pointermove', (e) => {
-    const r = hero.getBoundingClientRect();
-    chip.style.transform = `translate(${e.clientX - r.left + 18}px, ${e.clientY - r.top + 18}px)`;
-    chain.state.mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
-    chain.state.mouseY = (e.clientY / window.innerHeight - 0.5) * -2;
-  });
-  hero.addEventListener('pointerleave', () => chip.classList.remove('is-on'));
-}
-
-// the header sits on the night hero, then turns to paper once the hero has scrolled away;
-// the 3D only renders while the hero is on screen
-new IntersectionObserver(([en]) => {
-  header.dataset.tone = en.isIntersecting ? 'night' : 'paper';
-}, { rootMargin: '-72px 0px 0px 0px', threshold: 0 }).observe(hero);
-if (chain) new IntersectionObserver(([en]) => chain.setActive(en.isIntersecting)).observe(hero);
 
 // =========================================================
 // Reveal once, from a visible default; siblings follow one another

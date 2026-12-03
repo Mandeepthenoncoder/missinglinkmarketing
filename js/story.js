@@ -1,12 +1,14 @@
-// The hero story: a pen writes it word by word, and beside each line a pencil sketch draws itself.
-//   Strategy points one way.                 a pencil arrow, one way
-//   Brand pulls another.                      a second arrow, another way
-//   Growth stalls in the gap.                 a small seedling between them
-//   We bring them into line,                  the two arrows swing round to point the same way
-//   so every move pushes the same way.        a bold pen arrow joins them
-//   That's when growth compounds.             the seedling grows up into the arrow
-//   Every business has a missing link.        the logo, sketched in pencil
-//   We find yours, and stay till it works.    the real logo inks over the sketch in the brand colours
+// The hero story, in two voices.
+// Handwritten notes, written crooked like rushed notes, with pencil marks on the words themselves:
+//   Strategy points one way.                 an arrow shoots off one way
+//   Brand pulls another.                      another arrow pulls off the other way
+//   Growth stalls in the gap.                 "gap" is circled, with a "?"; a seedling appears in the sketch
+// Then the answer, set in type, and the notes snap into line:
+//   We bring them into line,                  the three notes straighten; the arrows and the circle go
+//   so every move pushes the same way.        a pen bracket gathers the notes and points one way
+//   That's when growth compounds.             the seedling grows into a tall plant
+//   Every business has a missing link.        the headline; the mark is sketched in pencil
+//   We find yours, and stay till it works.    the real mark inks over the sketch in the brand colours
 // The wording lives in index.html (.story-line); this file only times it.
 const NS = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs = {}, parent = null) => {
@@ -17,7 +19,7 @@ const el = (tag, attrs = {}, parent = null) => {
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// points along an SVG path (one subpath), optionally mapped into the sketch's coordinates
+// points along an SVG path (one subpath), optionally mapped into other coordinates
 function samplePath(measure, d, step, map) {
   const p = el('path', { d }, measure);
   const L = p.getTotalLength();
@@ -29,7 +31,7 @@ function samplePath(measure, d, step, map) {
   return pts;
 }
 
-// A hand-drawn version of some strokes: each stroke wobbles a little off true and is drawn in a few passes.
+// A hand-drawn version of some strokes: each wobbles a little off true and is drawn in a few passes.
 function sketchy(measure, ds, { passes = 2, jitter = 1.4, width = 2.2, pen = false, map = null, step = 4 } = {}) {
   const g = el('g', { class: pen ? 'sk-pen' : 'sk-pencil' });
   for (const d of [].concat(ds)) {
@@ -62,12 +64,12 @@ function sketchy(measure, ds, { passes = 2, jitter = 1.4, width = 2.2, pen = fal
 }
 
 // a slightly bowed arrow from (x1, y1) to (x2, y2)
-function arrow(x1, y1, x2, y2, bend = 0.08, head = 18) {
+function arrow(x1, y1, x2, y2, bend = 0.08, head = 14) {
   const dx = x2 - x1, dy = y2 - y1;
   const cx = (x1 + x2) / 2 - dy * bend, cy = (y1 + y2) / 2 + dx * bend;
   const a = Math.atan2(y2 - cy, x2 - cx);
-  const wing = (s) => `M${x2} ${y2} L${(x2 - Math.cos(a + s) * head).toFixed(1)} ${(y2 - Math.sin(a + s) * head).toFixed(1)}`;
-  return [`M${x1} ${y1} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2} ${y2}`, wing(0.5), wing(-0.5)];
+  const wing = (s) => `M${x2.toFixed(1)} ${y2.toFixed(1)} L${(x2 - Math.cos(a + s) * head).toFixed(1)} ${(y2 - Math.sin(a + s) * head).toFixed(1)}`;
+  return [`M${x1.toFixed(1)} ${y1.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`, wing(0.5), wing(-0.5)];
 }
 
 // the mark, from the #ml-mark sprite (viewBox 0 0 100 50)
@@ -79,7 +81,7 @@ const MARK = {
 const LOGO_X = 70, LOGO_Y = 150, LOGO_S = 4.6; // where the mark sits in the 600 x 520 sketch
 
 export function createStory({ story, sketch, onDone = () => {} }) {
-  // split every line into words; a .key span (one or two words) is written as one unit
+  // split every line into words; a span inside a line (a key word, "gap.") is written as one unit
   const lines = [...story.querySelectorAll('.story-line')];
   lines.forEach((line) => {
     [...line.childNodes].forEach((node) => {
@@ -95,61 +97,77 @@ export function createStory({ story, sketch, onDone = () => {} }) {
     });
   });
   const words = lines.map((line) => [...line.querySelectorAll('.w')]);
+  const notes = story.querySelector('.notes');
+  const ink = notes.querySelector('.notes-ink');
+  const noteLines = [...notes.querySelectorAll('.note')];
 
   const measure = el('g', { visibility: 'hidden' }, sketch);
   const layer = el('g', { class: 'sk-layer' }, sketch);
   let run = 0;
   let parts = null;
 
-  function build() {
+  // ---------- the sketch beside the story: seedling, plant, then the mark ----------
+  function buildSketch() {
     layer.textContent = '';
-    const label = (text, x, y, cls) => { const t = el('text', { x, y, class: `sk-label ${cls}` }, layer); t.textContent = text; return t; };
-    const strat = el('g', { class: 'sk-move sk-strat' }, layer);
-    strat.appendChild(sketchy(measure, arrow(300, 300, 168, 168, 0.1)));
-    const brand = el('g', { class: 'sk-move sk-brand' }, layer);
-    brand.appendChild(sketchy(measure, arrow(300, 300, 505, 322, -0.1)));
     const seed = sketchy(measure, ['M300 470 Q296 454 302 438', 'M301 450 Q286 440 280 447 Q290 456 301 450', 'M301 446 Q314 434 321 440 Q312 450 301 446'], { width: 2 });
     layer.appendChild(seed);
-    const labels = { strat: label('strategy', 118, 150, 'lb-strat'), brand: label('brand', 468, 360, 'lb-brand'), growth: label('growth', 318, 494, 'lb-growth') };
-    const one = sketchy(measure, arrow(300, 326, 300, 70, 0, 26), { pen: true, width: 4.2, jitter: 1.1 });
-    layer.appendChild(one);
+    const growthLabel = el('text', { x: 318, y: 494, class: 'sk-label' }, layer);
+    growthLabel.textContent = 'growth';
     const plant = sketchy(measure, [
-      'M300 470 C 296 430 305 380 300 330',
-      'M300 440 Q276 424 264 434 Q280 450 300 440', 'M300 440 Q324 424 336 434 Q320 450 300 440',
-      'M300 400 Q278 386 268 396 Q284 410 300 400', 'M300 396 Q322 382 332 392 Q316 406 300 396',
-      'M300 360 Q282 348 274 356 Q288 368 300 360', 'M300 358 Q318 346 326 354 Q312 366 300 358',
+      'M300 470 C 292 420 310 340 300 230',
+      'M300 440 Q276 424 264 434 Q280 450 300 440', 'M301 432 Q324 416 336 426 Q320 442 301 432',
+      'M302 392 Q278 376 268 386 Q284 402 302 392', 'M302 380 Q326 364 336 374 Q320 390 302 380',
+      'M303 340 Q282 326 272 336 Q288 350 303 340', 'M303 330 Q324 316 333 326 Q318 340 303 330',
+      'M301 290 Q284 278 276 286 Q290 298 301 290', 'M301 282 Q318 270 326 278 Q312 290 301 282',
+      'M300 236 Q292 222 300 212 Q308 222 300 236',
     ], { pen: true, width: 2.6, jitter: 0.9 });
     layer.appendChild(plant);
     const map = (x, y) => [LOGO_X + x * LOGO_S, LOGO_Y + y * LOGO_S];
     const logoSketch = sketchy(measure, [MARK.left, MARK.right, ...MARK.stitches], { map, jitter: 2, width: 2.4, passes: 3 });
     logoSketch.classList.add('sk-logo-sketch');
     layer.appendChild(logoSketch);
-    // the real mark, inked in the brand gradients over the sketch
     const logo = el('g', { class: 'sk-logo', transform: `translate(${LOGO_X} ${LOGO_Y}) scale(${LOGO_S})` }, layer);
     el('path', { class: 'lg-l', pathLength: 1, d: MARK.left, fill: 'none', stroke: 'url(#mlg-l)', 'stroke-width': 9.5, 'stroke-linejoin': 'round' }, logo);
     el('path', { class: 'lg-r', pathLength: 1, d: MARK.right, fill: 'none', stroke: 'url(#mlg-r)', 'stroke-width': 9.5, 'stroke-linejoin': 'round' }, logo);
     const st = el('g', { class: 'lg-s', fill: 'none', stroke: 'url(#mlg-s)', 'stroke-width': 2.3, 'stroke-linecap': 'round' }, logo);
     MARK.stitches.forEach((d) => el('path', { d }, st));
-    parts = { strat, brand, seed, labels, one, plant, logoSketch, logo };
+    parts = { seed, growthLabel, plant, logoSketch };
   }
+
+  // ---------- pencil and pen marks on the notes themselves ----------
+  let W = 0, room = 0;
+  function sizeInk() {
+    const r = notes.getBoundingClientRect();
+    W = r.width;
+    room = Math.max(0, Math.min(70, document.documentElement.clientWidth - r.right - 10)); // free space right of the notes
+    ink.setAttribute('viewBox', `0 0 ${r.width.toFixed(1)} ${r.height.toFixed(1)}`);
+  }
+  function boxOf(node) {
+    const r = node.getBoundingClientRect(), n = notes.getBoundingClientRect();
+    return { l: r.left - n.left, t: r.top - n.top, r: r.right - n.left, b: r.bottom - n.top, w: r.width, h: r.height };
+  }
+  const lastWord = (line) => { const ws = line.querySelectorAll('.w'); return ws[ws.length - 1]; };
+  const mark = (ds, opts) => { const g = sketchy(measure, ds, opts); ink.appendChild(g); return g; };
+  const clampX = (x) => Math.min(x, W + room); // marks may run past the text into the gutter, never off screen
 
   function draw(g, dur, instant) {
     const ps = [...g.querySelectorAll('path')];
     ps.forEach((p, k) => {
-      p.style.transition = instant ? 'none' : `stroke-dashoffset ${dur}ms cubic-bezier(.45,.05,.3,1) ${Math.round((k % 3) * dur * 0.2)}ms`;
+      p.style.transition = instant ? 'none' : `stroke-dashoffset ${dur}ms cubic-bezier(.45,.05,.3,1) ${Math.round((k % 3) * dur * 0.18)}ms`;
       p.getBoundingClientRect();
       p.style.strokeDashoffset = '0';
     });
-    return instant ? null : sleep(dur * 1.4);
+    return instant ? null : sleep(dur * 1.3);
   }
-  async function write(i, instant) {
-    lines.forEach((l, k) => l.classList.toggle('is-past', k < i));
+  async function write(i, instant, live) {
+    lines.forEach((l, k) => l.classList.toggle('is-past', k < i && l.classList.contains('note')));
     lines[i].classList.add('is-on');
     for (const w of words[i]) {
-      const ms = Math.max(170, w.textContent.length * 55);
+      if (!live()) return;
+      const ms = Math.max(90, w.textContent.length * 32);
       w.style.setProperty('--d', `${instant ? 0 : ms}ms`);
       w.classList.add('on');
-      if (!instant) await sleep(ms + 70);
+      if (!instant) await sleep(ms + 30);
     }
   }
 
@@ -157,32 +175,103 @@ export function createStory({ story, sketch, onDone = () => {} }) {
     const me = ++run;
     const live = () => me === run;
     const pause = (ms) => (instant ? null : sleep(ms));
-    build();
+    buildSketch();
+    ink.textContent = '';
     lines.forEach((l) => l.classList.remove('is-on', 'is-past'));
     words.flat().forEach((w) => w.classList.remove('on'));
-    sketch.classList.remove('is-aligned', 'is-one', 'is-logo', 'is-inked');
+    sketch.classList.remove('is-grown', 'is-logo', 'is-inked');
     story.classList.remove('is-done');
+    notes.classList.toggle('no-anim', instant);
+    notes.classList.remove('aligned');
+    sizeInk();
     const P = parts;
+    const crooked = [];
+
     const steps = [
-      async () => { await write(0, instant); await draw(P.strat, 750, instant); P.labels.strat.classList.add('on'); },
-      async () => { await write(1, instant); await draw(P.brand, 750, instant); P.labels.brand.classList.add('on'); },
-      async () => { await write(2, instant); await draw(P.seed, 650, instant); P.labels.growth.classList.add('on'); },
-      async () => { await write(3, instant); sketch.classList.add('is-aligned'); await pause(1300); },
-      async () => { await write(4, instant); sketch.classList.add('is-one'); await draw(P.one, 800, instant); },
-      async () => { await write(5, instant); await draw(P.plant, 1100, instant); },
-      async () => { await write(6, instant); sketch.classList.add('is-logo'); await draw(P.logoSketch, 1300, instant); },
-      async () => { await write(7, instant); sketch.classList.add('is-inked'); await pause(1500); },
+      async () => { // Strategy points one way: an arrow shoots off up and away
+        await write(0, instant, live); if (!live()) return;
+        const e = boxOf(lastWord(noteLines[0])), y = (e.t + e.b) / 2;
+        const g = mark(arrow(e.r + 12, y, clampX(e.r + 92), y - 40, -0.12));
+        crooked.push(g); await draw(g, 420, instant);
+      },
+      async () => { // Brand pulls another: another arrow pulls down and away
+        await write(1, instant, live); if (!live()) return;
+        const e = boxOf(lastWord(noteLines[1])), y = (e.t + e.b) / 2;
+        const g = mark(arrow(e.r + 12, y + 4, clampX(e.r + 118), y + 16, 0.1));
+        crooked.push(g); await draw(g, 420, instant);
+      },
+      async () => { // Growth stalls in the gap: circle the gap, add a question mark; a seedling waits
+        await write(2, instant, live); if (!live()) return;
+        const e = boxOf(noteLines[2].querySelector('.gap'));
+        const cx = (e.l + e.r) / 2, cy = (e.t + e.b) / 2 + 2, rx = e.w / 2 + 12, ry = e.h / 2 + 2;
+        const ring = `M${cx + rx} ${cy} A${rx} ${ry} 0 1 1 ${cx + rx * 0.95} ${cy - ry * 0.35}`;
+        const q = `M${e.r + 22} ${cy - 12} Q${e.r + 34} ${cy - 22} ${e.r + 38} ${cy - 10} Q${e.r + 40} ${cy} ${e.r + 30} ${cy + 4} L${e.r + 30} ${cy + 9} M${e.r + 30} ${cy + 16} L${e.r + 30.5} ${cy + 17}`;
+        const g = mark([ring, q], { width: 2 });
+        crooked.push(g);
+        draw(P.seed, 500, instant); P.growthLabel.classList.add('on');
+        await draw(g, 520, instant);
+      },
+      async () => { // We bring them into line: the notes straighten, the gap closes
+        notes.classList.add('aligned');
+        crooked.forEach((g) => g.classList.add('gone'));
+        await write(3, instant, live); if (!live()) return;
+        await pause(250);
+      },
+      async () => { // so every move pushes the same way: a pen bracket gathers the notes and points one way
+        await write(4, instant, live); if (!live()) return;
+        sizeInk();
+        const top = boxOf(noteLines[0]), bot = boxOf(noteLines[2]);
+        const ends = noteLines.map((l) => boxOf(lastWord(l)).r);
+        const x = Math.max(...ends) + 16, y1 = top.t + 4, y2 = bot.b - 4, ym = (y1 + y2) / 2;
+        let g;
+        if (x + 100 <= W + room) {
+          g = mark([`M${x} ${y1} Q${x + 12} ${y1} ${x + 12} ${y1 + 14} L${x + 12} ${ym - 8} Q${x + 12} ${ym} ${x + 22} ${ym} Q${x + 12} ${ym} ${x + 12} ${ym + 8} L${x + 12} ${y2 - 14} Q${x + 12} ${y2} ${x} ${y2}`,
+            ...arrow(x + 28, ym, clampX(x + 100), ym, 0, 12)], { pen: true, width: 2.8, jitter: 0.8 });
+        } else { // no room on the right (phones): a pen rule down the margin instead
+          g = mark(arrow(-12, y1, -12, y2 + 18, 0, 10), { pen: true, width: 2.8, jitter: 0.8 });
+        }
+        await draw(g, 600, instant);
+      },
+      async () => { // That's when growth compounds: the seedling grows into a tall plant
+        await write(5, instant, live); if (!live()) return;
+        sketch.classList.add('is-grown');
+        await draw(P.plant, 900, instant);
+      },
+      async () => { // Every business has a missing link: the headline, and the mark sketched in pencil
+        sketch.classList.add('is-logo');
+        const drawing = draw(P.logoSketch, 1000, instant);
+        await write(6, instant, live); if (!live()) return;
+        await drawing;
+      },
+      async () => { // We find yours, and stay till it works: the mark is inked in the brand colours
+        sketch.classList.add('is-inked');
+        story.classList.add('is-done');
+        await write(7, instant, live); if (!live()) return;
+        await pause(900);
+      },
     ];
     for (const s of steps) {
       if (!live()) return;
       await s();
       if (!live()) return;
-      await pause(320);
+      await pause(160);
     }
     lines.forEach((l) => l.classList.remove('is-past'));
-    story.classList.add('is-done');
+    notes.classList.remove('no-anim');
+    finished = true;
     onDone();
   }
 
-  return { play, finish: () => play(true) };
+  let finished = false;
+  // the marks are placed from the words' positions, so redraw them if the layout changes
+  let resizeT = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeT);
+    resizeT = setTimeout(() => { if (finished) play(true); }, 200);
+  });
+  return {
+    play: () => { finished = false; return play(false); },
+    finish: () => play(true),
+    get done() { return finished; },
+  };
 }

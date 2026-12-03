@@ -74,11 +74,10 @@
 
 <main id="main">
 
-  <!-- Hero: a sketchbook story. A pen writes it word by word; beside each line a pencil sketch draws itself:
-       strategy and brand pull apart, growth stalls in the gap; lined up they push one way, growth compounds,
-       and the Missing Link mark is inked in the brand colours. -->
+  <!-- Hero: a sketchbook story in two voices. Crooked handwritten notes (strategy and brand pulling apart,
+       growth stuck in the gap) snap into line; the answer is set in type, ending on the headline, while a pencil
+       sketch grows a plant and then inks the Missing Link mark. -->
   <section class="hero" id="top" aria-labelledby="hero-title">
-    <h1 class="vh" id="hero-title">Strategy. Brand. Growth. Linked.</h1>
     <div class="container hero-inner">
       <svg class="sketch" viewBox="0 0 600 520" aria-hidden="true">
         <defs>
@@ -89,14 +88,19 @@
         </defs>
       </svg>
       <div class="story">
-        <p class="story-line"><span class="key k-strategy">Strategy</span> points one way.</p>
-        <p class="story-line"><span class="key k-brand">Brand</span> pulls another.</p>
-        <p class="story-line"><span class="key k-growth">Growth</span> stalls in the gap.</p>
-        <p class="story-line">We bring them into line,</p>
-        <p class="story-line">so every move pushes the same way.</p>
-        <p class="story-line">That’s when growth compounds.</p>
-        <p class="story-line">Every business has a <span class="key k-link">missing link</span>.</p>
-        <p class="story-line">We find yours, and stay till it works.</p>
+        <div class="notes">
+          <p class="story-line note n1"><span class="key k-strategy">Strategy</span> points one way.</p>
+          <p class="story-line note n2"><span class="key k-brand">Brand</span> pulls another.</p>
+          <p class="story-line note n3"><span class="key k-growth">Growth</span> stalls in the <span class="gap">gap.</span></p>
+          <svg class="notes-ink" aria-hidden="true"></svg>
+        </div>
+        <div class="resolve">
+          <p class="story-line">We bring them into line,</p>
+          <p class="story-line">so every move pushes the same way.</p>
+          <p class="story-line">That’s when growth compounds.</p>
+        </div>
+        <h1 class="story-line story-head" id="hero-title">Every business has a <span class="key k-link">missing link</span>.</h1>
+        <p class="story-line story-lead">We find yours, and stay till it works.</p>
       </div>
       <div class="hero-cta">
         <div class="hero-actions">

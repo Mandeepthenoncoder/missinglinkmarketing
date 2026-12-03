@@ -8,8 +8,8 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 const canHover = window.matchMedia('(hover: hover)').matches;
 
 // =========================================================
-// Hero: a sketchbook story, written word by word, with a pencil sketch beside each line (js/story.js).
-// The buttons arrive when the Missing Link mark has been inked.
+// Hero: a sketchbook story in two voices (js/story.js). The buttons are there from the start;
+// a click on the story, a scroll or a key press skips straight to the finished page.
 // =========================================================
 const hero = $('.hero');
 const header = $('.site-header');
@@ -20,11 +20,20 @@ const tale = createStory({
   onDone: () => { hero.classList.add('is-done'); replay.hidden = false; },
 });
 setTimeout(() => header.classList.add('is-ready'), 200);
-const start = () => (reducedMotion ? tale.finish() : tale.play());
+setTimeout(() => hero.classList.add('cta-on'), reducedMotion ? 0 : 900);
+let skipped = false;
+const start = () => (reducedMotion || skipped ? tale.finish() : tale.play());
 // wait for the handwriting font, so the words do not change shape as they are written
 (document.fonts && document.fonts.load ? Promise.race([document.fonts.load('500 40px Caveat'), new Promise((r) => setTimeout(r, 1500))]) : Promise.resolve())
-  .then(() => setTimeout(start, reducedMotion ? 0 : 450));
+  .then(() => setTimeout(start, reducedMotion ? 0 : 350));
 replay.addEventListener('click', () => { replay.hidden = true; hero.classList.remove('is-done'); tale.play(); });
+
+// skip: once someone clicks the story, scrolls or presses a key, show the finished page
+const skip = () => { if (skipped || tale.done || hero.classList.contains('is-done')) return; skipped = true; tale.finish(); };
+hero.addEventListener('click', (e) => { if (!e.target.closest('a, button')) skip(); });
+window.addEventListener('wheel', skip, { passive: true, once: true });
+window.addEventListener('touchmove', skip, { passive: true, once: true });
+window.addEventListener('keydown', (e) => { if (['ArrowDown', 'PageDown', ' ', 'End'].includes(e.key)) skip(); }, { once: true });
 if (location.search.includes('debug')) window.tale = tale;
 
 

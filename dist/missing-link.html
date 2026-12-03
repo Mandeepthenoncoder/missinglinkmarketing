@@ -227,16 +227,31 @@ img, svg { max-width: 100%; }
   padding-top: calc(var(--header-h) + 32px); padding-bottom: clamp(40px, 7vh, 80px);
 }
 .sketch { display: block; width: 100%; height: auto; max-height: 42svh; margin-inline: auto; overflow: visible; }
-.story { font-family: Caveat, "Segoe Print", "Bradley Hand", cursive; font-weight: 500; font-size: clamp(1.7rem, 1.05rem + 1.9vw, 2.85rem); line-height: 1.12; color: var(--ink); }
-.story-line { margin: 0; transition: opacity .6s var(--ease-out); }
+/* two voices: handwritten notes for the problem, set type for the answer */
+.story { display: grid; gap: var(--space-lg); color: var(--ink); }
+.notes { position: relative; display: grid; gap: .05em; font-family: Caveat, "Segoe Print", "Bradley Hand", cursive; font-weight: 500; font-size: clamp(1.85rem, 1.15rem + 1.9vw, 2.8rem); line-height: 1.12; }
+.note { margin: 0; width: fit-content; transform-origin: 0 60%; transition: transform .75s cubic-bezier(.3, 1.6, .55, 1), opacity .6s var(--ease-out); }
+/* written crooked, like rushed notes; "We bring them into line" snaps them straight */
+.n1 { transform: translate(.15em, .04em) rotate(-3.2deg); }
+.n2 { transform: translate(1.5em, .08em) rotate(2.6deg); }
+.n3 { transform: translate(.55em, .12em) rotate(-1.6deg); }
+.notes.aligned .note, .static .note { transform: none; }
+.notes.no-anim .note, .notes.no-anim .notes-ink g { transition: none !important; }
+.notes-ink { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.notes-ink g { transition: opacity .45s ease; }
+.notes-ink g.gone { opacity: 0; }
 .story .key { font-weight: 700; }
 .k-strategy { color: var(--k-strategy); }
 .k-brand { color: var(--k-brand); }
 .k-growth { color: var(--k-growth); }
-.k-link { color: var(--accent-ink); }
+.resolve { display: grid; gap: 2px; font-size: clamp(1.05rem, .95rem + .45vw, 1.35rem); font-weight: 500; color: var(--ink-soft); }
+.resolve p { margin: 0; }
+.story-head { margin: 0; font-size: clamp(2.3rem, 1.2rem + 3.3vw, 4.4rem); line-height: 1.04; letter-spacing: -0.04em; font-weight: 600; max-width: 14ch; }
+.story-head .k-link { color: var(--accent-ink); font-weight: 600; }
 @supports (background-clip: text) or (-webkit-background-clip: text) {
-  .story.is-done .k-link, .static .k-link { background: linear-gradient(90deg, #12B7C4, var(--logo-blue) 50%, #C83DBA); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .story.is-done .k-link, .static .k-link { background: linear-gradient(90deg, #12B7C4, var(--logo-blue) 50%, #C83DBA); -webkit-background-clip: text; background-clip: text; color: transparent; transition: color .6s; }
 }
+.story-lead { margin: 0; font-size: var(--text-lead); color: var(--ink-soft); }
 .hero-cta { display: grid; gap: 12px; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .hero-replay {
@@ -258,16 +273,9 @@ img, svg { max-width: 100%; }
 .sk-pen { stroke: var(--ink); }
 .sk-label { font-family: Caveat, cursive; font-size: 30px; font-weight: 500; fill: var(--pencil); opacity: 0; transition: opacity .5s ease, transform 1.2s var(--ease); }
 .sk-label.on { opacity: 1; }
-.sk-move { transform-box: view-box; transform-origin: 300px 300px; transition: transform 1.2s var(--ease), opacity .8s ease; }
 .sketch g { transition: opacity .8s ease; }
-/* Line them up: both arrows swing to point up, side by side; their labels follow */
-.sketch.is-aligned .sk-strat { transform: translate(-26px, 8px) rotate(45deg); }
-.sketch.is-aligned .sk-brand { transform: translate(28px, 8px) rotate(-95.6deg); }
-.sketch.is-aligned .lb-strat { transform: translate(42px, -22px); }
-.sketch.is-aligned .lb-brand { transform: translate(-123px, -250px); }
-.sketch.is-one .sk-move { opacity: .3; }
 /* the missing link: everything steps back while the mark is sketched, then inked */
-.sketch.is-logo .sk-layer > g:not(.sk-logo):not(.sk-logo-sketch) { opacity: .1; }
+.sketch.is-logo .sk-layer > g:not(.sk-logo):not(.sk-logo-sketch) { opacity: .14; }
 .sketch.is-logo .sk-label { opacity: 0; }
 .sk-logo { opacity: 0; }
 .sketch.is-inked .sk-logo { opacity: 1; }
@@ -285,13 +293,15 @@ img, svg { max-width: 100%; }
 .sketch.is-inked .sk-logo { filter: drop-shadow(0 6px 18px rgb(74 107 255 / .25)); }
 .sketch.is-inked .sk-logo-sketch { opacity: .35; }
 
-/* load sequence (only with scripting and motion): the pen writes word by word */
+/* load sequence (only with scripting and motion): the pen writes the notes, the answer is set word by word */
 .js:not(.static) .site-header:not(.is-ready) { opacity: 0; transform: translateY(-12px); }
-.js:not(.static) .story .w { display: inline-block; clip-path: inset(-20% 100% -30% 0); transition: clip-path var(--d, 300ms) linear; padding-right: .04em; }
-.js:not(.static) .story .w.on { clip-path: inset(-20% -10% -30% -2%); }
-.js:not(.static) .story-line.is-past { opacity: .42; }
-.js:not(.static) .hero-cta { opacity: 0; transform: translateY(12px); transition: opacity .8s var(--ease-out), transform .8s var(--ease-out); }
-.js:not(.static) .hero.is-done .hero-cta { opacity: 1; transform: none; }
+.js:not(.static) .notes .w { display: inline-block; clip-path: inset(-20% 100% -30% 0); transition: clip-path var(--d, 300ms) linear; padding-right: .04em; }
+.js:not(.static) .notes .w.on { clip-path: inset(-20% -10% -30% -2%); }
+.js:not(.static) .resolve .w, .js:not(.static) .story-head .w, .js:not(.static) .story-lead .w { display: inline-block; opacity: 0; transform: translateY(.35em); transition: opacity calc(var(--d, 300ms) + 200ms) var(--ease-out), transform calc(var(--d, 300ms) + 200ms) var(--ease-out); }
+.js:not(.static) .story .w.on { opacity: 1; transform: none; }
+.js:not(.static) .note.is-past { opacity: .5; }
+.js:not(.static) .hero-cta { opacity: 0; transform: translateY(10px); transition: opacity .8s var(--ease-out), transform .8s var(--ease-out); }
+.js:not(.static) .hero.cta-on .hero-cta { opacity: 1; transform: none; }
 
 /* ---------- intro ---------- */
 .intro-grid { display: grid; gap: var(--space-2xl); }
@@ -523,6 +533,8 @@ html:not(.js) .builder-status { display: none; }
 @media (max-width: 39.99rem) {
   :root { --section: 72px; --space-2xl: 48px; --space-xl: 32px; --header-h: 64px; }
   .hero-inner { padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); gap: var(--space-lg); }
+  .sketch { max-height: 26svh; }
+  .story { gap: var(--space-md); }
   .hero-actions .btn { flex: 1 1 100%; }
   .service-link { padding-block: 22px; }
   .work-next .btn { justify-self: stretch; }
@@ -600,11 +612,10 @@ html:not(.js) .builder-status { display: none; }
 
 <main id="main">
 
-  <!-- Hero: a sketchbook story. A pen writes it word by word; beside each line a pencil sketch draws itself:
-       strategy and brand pull apart, growth stalls in the gap; lined up they push one way, growth compounds,
-       and the Missing Link mark is inked in the brand colours. -->
+  <!-- Hero: a sketchbook story in two voices. Crooked handwritten notes (strategy and brand pulling apart,
+       growth stuck in the gap) snap into line; the answer is set in type, ending on the headline, while a pencil
+       sketch grows a plant and then inks the Missing Link mark. -->
   <section class="hero" id="top" aria-labelledby="hero-title">
-    <h1 class="vh" id="hero-title">Strategy. Brand. Growth. Linked.</h1>
     <div class="container hero-inner">
       <svg class="sketch" viewBox="0 0 600 520" aria-hidden="true">
         <defs>
@@ -615,14 +626,19 @@ html:not(.js) .builder-status { display: none; }
         </defs>
       </svg>
       <div class="story">
-        <p class="story-line"><span class="key k-strategy">Strategy</span> points one way.</p>
-        <p class="story-line"><span class="key k-brand">Brand</span> pulls another.</p>
-        <p class="story-line"><span class="key k-growth">Growth</span> stalls in the gap.</p>
-        <p class="story-line">We bring them into line,</p>
-        <p class="story-line">so every move pushes the same way.</p>
-        <p class="story-line">That’s when growth compounds.</p>
-        <p class="story-line">Every business has a <span class="key k-link">missing link</span>.</p>
-        <p class="story-line">We find yours, and stay till it works.</p>
+        <div class="notes">
+          <p class="story-line note n1"><span class="key k-strategy">Strategy</span> points one way.</p>
+          <p class="story-line note n2"><span class="key k-brand">Brand</span> pulls another.</p>
+          <p class="story-line note n3"><span class="key k-growth">Growth</span> stalls in the <span class="gap">gap.</span></p>
+          <svg class="notes-ink" aria-hidden="true"></svg>
+        </div>
+        <div class="resolve">
+          <p class="story-line">We bring them into line,</p>
+          <p class="story-line">so every move pushes the same way.</p>
+          <p class="story-line">That’s when growth compounds.</p>
+        </div>
+        <h1 class="story-line story-head" id="hero-title">Every business has a <span class="key k-link">missing link</span>.</h1>
+        <p class="story-line story-lead">We find yours, and stay till it works.</p>
       </div>
       <div class="hero-cta">
         <div class="hero-actions">
@@ -940,15 +956,17 @@ html:not(.js) .builder-status { display: none; }
 
 
 const createStory = (() => {
-// The hero story: a pen writes it word by word, and beside each line a pencil sketch draws itself.
-//   Strategy points one way.                 a pencil arrow, one way
-//   Brand pulls another.                      a second arrow, another way
-//   Growth stalls in the gap.                 a small seedling between them
-//   We bring them into line,                  the two arrows swing round to point the same way
-//   so every move pushes the same way.        a bold pen arrow joins them
-//   That's when growth compounds.             the seedling grows up into the arrow
-//   Every business has a missing link.        the logo, sketched in pencil
-//   We find yours, and stay till it works.    the real logo inks over the sketch in the brand colours
+// The hero story, in two voices.
+// Handwritten notes, written crooked like rushed notes, with pencil marks on the words themselves:
+//   Strategy points one way.                 an arrow shoots off one way
+//   Brand pulls another.                      another arrow pulls off the other way
+//   Growth stalls in the gap.                 "gap" is circled, with a "?"; a seedling appears in the sketch
+// Then the answer, set in type, and the notes snap into line:
+//   We bring them into line,                  the three notes straighten; the arrows and the circle go
+//   so every move pushes the same way.        a pen bracket gathers the notes and points one way
+//   That's when growth compounds.             the seedling grows into a tall plant
+//   Every business has a missing link.        the headline; the mark is sketched in pencil
+//   We find yours, and stay till it works.    the real mark inks over the sketch in the brand colours
 // The wording lives in index.html (.story-line); this file only times it.
 const NS = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs = {}, parent = null) => {
@@ -959,7 +977,7 @@ const el = (tag, attrs = {}, parent = null) => {
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// points along an SVG path (one subpath), optionally mapped into the sketch's coordinates
+// points along an SVG path (one subpath), optionally mapped into other coordinates
 function samplePath(measure, d, step, map) {
   const p = el('path', { d }, measure);
   const L = p.getTotalLength();
@@ -971,7 +989,7 @@ function samplePath(measure, d, step, map) {
   return pts;
 }
 
-// A hand-drawn version of some strokes: each stroke wobbles a little off true and is drawn in a few passes.
+// A hand-drawn version of some strokes: each wobbles a little off true and is drawn in a few passes.
 function sketchy(measure, ds, { passes = 2, jitter = 1.4, width = 2.2, pen = false, map = null, step = 4 } = {}) {
   const g = el('g', { class: pen ? 'sk-pen' : 'sk-pencil' });
   for (const d of [].concat(ds)) {
@@ -1004,12 +1022,12 @@ function sketchy(measure, ds, { passes = 2, jitter = 1.4, width = 2.2, pen = fal
 }
 
 // a slightly bowed arrow from (x1, y1) to (x2, y2)
-function arrow(x1, y1, x2, y2, bend = 0.08, head = 18) {
+function arrow(x1, y1, x2, y2, bend = 0.08, head = 14) {
   const dx = x2 - x1, dy = y2 - y1;
   const cx = (x1 + x2) / 2 - dy * bend, cy = (y1 + y2) / 2 + dx * bend;
   const a = Math.atan2(y2 - cy, x2 - cx);
-  const wing = (s) => `M${x2} ${y2} L${(x2 - Math.cos(a + s) * head).toFixed(1)} ${(y2 - Math.sin(a + s) * head).toFixed(1)}`;
-  return [`M${x1} ${y1} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2} ${y2}`, wing(0.5), wing(-0.5)];
+  const wing = (s) => `M${x2.toFixed(1)} ${y2.toFixed(1)} L${(x2 - Math.cos(a + s) * head).toFixed(1)} ${(y2 - Math.sin(a + s) * head).toFixed(1)}`;
+  return [`M${x1.toFixed(1)} ${y1.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`, wing(0.5), wing(-0.5)];
 }
 
 // the mark, from the #ml-mark sprite (viewBox 0 0 100 50)
@@ -1021,7 +1039,7 @@ const MARK = {
 const LOGO_X = 70, LOGO_Y = 150, LOGO_S = 4.6; // where the mark sits in the 600 x 520 sketch
 
 function createStory({ story, sketch, onDone = () => {} }) {
-  // split every line into words; a .key span (one or two words) is written as one unit
+  // split every line into words; a span inside a line (a key word, "gap.") is written as one unit
   const lines = [...story.querySelectorAll('.story-line')];
   lines.forEach((line) => {
     [...line.childNodes].forEach((node) => {
@@ -1037,61 +1055,77 @@ function createStory({ story, sketch, onDone = () => {} }) {
     });
   });
   const words = lines.map((line) => [...line.querySelectorAll('.w')]);
+  const notes = story.querySelector('.notes');
+  const ink = notes.querySelector('.notes-ink');
+  const noteLines = [...notes.querySelectorAll('.note')];
 
   const measure = el('g', { visibility: 'hidden' }, sketch);
   const layer = el('g', { class: 'sk-layer' }, sketch);
   let run = 0;
   let parts = null;
 
-  function build() {
+  // ---------- the sketch beside the story: seedling, plant, then the mark ----------
+  function buildSketch() {
     layer.textContent = '';
-    const label = (text, x, y, cls) => { const t = el('text', { x, y, class: `sk-label ${cls}` }, layer); t.textContent = text; return t; };
-    const strat = el('g', { class: 'sk-move sk-strat' }, layer);
-    strat.appendChild(sketchy(measure, arrow(300, 300, 168, 168, 0.1)));
-    const brand = el('g', { class: 'sk-move sk-brand' }, layer);
-    brand.appendChild(sketchy(measure, arrow(300, 300, 505, 322, -0.1)));
     const seed = sketchy(measure, ['M300 470 Q296 454 302 438', 'M301 450 Q286 440 280 447 Q290 456 301 450', 'M301 446 Q314 434 321 440 Q312 450 301 446'], { width: 2 });
     layer.appendChild(seed);
-    const labels = { strat: label('strategy', 118, 150, 'lb-strat'), brand: label('brand', 468, 360, 'lb-brand'), growth: label('growth', 318, 494, 'lb-growth') };
-    const one = sketchy(measure, arrow(300, 326, 300, 70, 0, 26), { pen: true, width: 4.2, jitter: 1.1 });
-    layer.appendChild(one);
+    const growthLabel = el('text', { x: 318, y: 494, class: 'sk-label' }, layer);
+    growthLabel.textContent = 'growth';
     const plant = sketchy(measure, [
-      'M300 470 C 296 430 305 380 300 330',
-      'M300 440 Q276 424 264 434 Q280 450 300 440', 'M300 440 Q324 424 336 434 Q320 450 300 440',
-      'M300 400 Q278 386 268 396 Q284 410 300 400', 'M300 396 Q322 382 332 392 Q316 406 300 396',
-      'M300 360 Q282 348 274 356 Q288 368 300 360', 'M300 358 Q318 346 326 354 Q312 366 300 358',
+      'M300 470 C 292 420 310 340 300 230',
+      'M300 440 Q276 424 264 434 Q280 450 300 440', 'M301 432 Q324 416 336 426 Q320 442 301 432',
+      'M302 392 Q278 376 268 386 Q284 402 302 392', 'M302 380 Q326 364 336 374 Q320 390 302 380',
+      'M303 340 Q282 326 272 336 Q288 350 303 340', 'M303 330 Q324 316 333 326 Q318 340 303 330',
+      'M301 290 Q284 278 276 286 Q290 298 301 290', 'M301 282 Q318 270 326 278 Q312 290 301 282',
+      'M300 236 Q292 222 300 212 Q308 222 300 236',
     ], { pen: true, width: 2.6, jitter: 0.9 });
     layer.appendChild(plant);
     const map = (x, y) => [LOGO_X + x * LOGO_S, LOGO_Y + y * LOGO_S];
     const logoSketch = sketchy(measure, [MARK.left, MARK.right, ...MARK.stitches], { map, jitter: 2, width: 2.4, passes: 3 });
     logoSketch.classList.add('sk-logo-sketch');
     layer.appendChild(logoSketch);
-    // the real mark, inked in the brand gradients over the sketch
     const logo = el('g', { class: 'sk-logo', transform: `translate(${LOGO_X} ${LOGO_Y}) scale(${LOGO_S})` }, layer);
     el('path', { class: 'lg-l', pathLength: 1, d: MARK.left, fill: 'none', stroke: 'url(#mlg-l)', 'stroke-width': 9.5, 'stroke-linejoin': 'round' }, logo);
     el('path', { class: 'lg-r', pathLength: 1, d: MARK.right, fill: 'none', stroke: 'url(#mlg-r)', 'stroke-width': 9.5, 'stroke-linejoin': 'round' }, logo);
     const st = el('g', { class: 'lg-s', fill: 'none', stroke: 'url(#mlg-s)', 'stroke-width': 2.3, 'stroke-linecap': 'round' }, logo);
     MARK.stitches.forEach((d) => el('path', { d }, st));
-    parts = { strat, brand, seed, labels, one, plant, logoSketch, logo };
+    parts = { seed, growthLabel, plant, logoSketch };
   }
+
+  // ---------- pencil and pen marks on the notes themselves ----------
+  let W = 0, room = 0;
+  function sizeInk() {
+    const r = notes.getBoundingClientRect();
+    W = r.width;
+    room = Math.max(0, Math.min(70, document.documentElement.clientWidth - r.right - 10)); // free space right of the notes
+    ink.setAttribute('viewBox', `0 0 ${r.width.toFixed(1)} ${r.height.toFixed(1)}`);
+  }
+  function boxOf(node) {
+    const r = node.getBoundingClientRect(), n = notes.getBoundingClientRect();
+    return { l: r.left - n.left, t: r.top - n.top, r: r.right - n.left, b: r.bottom - n.top, w: r.width, h: r.height };
+  }
+  const lastWord = (line) => { const ws = line.querySelectorAll('.w'); return ws[ws.length - 1]; };
+  const mark = (ds, opts) => { const g = sketchy(measure, ds, opts); ink.appendChild(g); return g; };
+  const clampX = (x) => Math.min(x, W + room); // marks may run past the text into the gutter, never off screen
 
   function draw(g, dur, instant) {
     const ps = [...g.querySelectorAll('path')];
     ps.forEach((p, k) => {
-      p.style.transition = instant ? 'none' : `stroke-dashoffset ${dur}ms cubic-bezier(.45,.05,.3,1) ${Math.round((k % 3) * dur * 0.2)}ms`;
+      p.style.transition = instant ? 'none' : `stroke-dashoffset ${dur}ms cubic-bezier(.45,.05,.3,1) ${Math.round((k % 3) * dur * 0.18)}ms`;
       p.getBoundingClientRect();
       p.style.strokeDashoffset = '0';
     });
-    return instant ? null : sleep(dur * 1.4);
+    return instant ? null : sleep(dur * 1.3);
   }
-  async function write(i, instant) {
-    lines.forEach((l, k) => l.classList.toggle('is-past', k < i));
+  async function write(i, instant, live) {
+    lines.forEach((l, k) => l.classList.toggle('is-past', k < i && l.classList.contains('note')));
     lines[i].classList.add('is-on');
     for (const w of words[i]) {
-      const ms = Math.max(170, w.textContent.length * 55);
+      if (!live()) return;
+      const ms = Math.max(90, w.textContent.length * 32);
       w.style.setProperty('--d', `${instant ? 0 : ms}ms`);
       w.classList.add('on');
-      if (!instant) await sleep(ms + 70);
+      if (!instant) await sleep(ms + 30);
     }
   }
 
@@ -1099,34 +1133,105 @@ function createStory({ story, sketch, onDone = () => {} }) {
     const me = ++run;
     const live = () => me === run;
     const pause = (ms) => (instant ? null : sleep(ms));
-    build();
+    buildSketch();
+    ink.textContent = '';
     lines.forEach((l) => l.classList.remove('is-on', 'is-past'));
     words.flat().forEach((w) => w.classList.remove('on'));
-    sketch.classList.remove('is-aligned', 'is-one', 'is-logo', 'is-inked');
+    sketch.classList.remove('is-grown', 'is-logo', 'is-inked');
     story.classList.remove('is-done');
+    notes.classList.toggle('no-anim', instant);
+    notes.classList.remove('aligned');
+    sizeInk();
     const P = parts;
+    const crooked = [];
+
     const steps = [
-      async () => { await write(0, instant); await draw(P.strat, 750, instant); P.labels.strat.classList.add('on'); },
-      async () => { await write(1, instant); await draw(P.brand, 750, instant); P.labels.brand.classList.add('on'); },
-      async () => { await write(2, instant); await draw(P.seed, 650, instant); P.labels.growth.classList.add('on'); },
-      async () => { await write(3, instant); sketch.classList.add('is-aligned'); await pause(1300); },
-      async () => { await write(4, instant); sketch.classList.add('is-one'); await draw(P.one, 800, instant); },
-      async () => { await write(5, instant); await draw(P.plant, 1100, instant); },
-      async () => { await write(6, instant); sketch.classList.add('is-logo'); await draw(P.logoSketch, 1300, instant); },
-      async () => { await write(7, instant); sketch.classList.add('is-inked'); await pause(1500); },
+      async () => { // Strategy points one way: an arrow shoots off up and away
+        await write(0, instant, live); if (!live()) return;
+        const e = boxOf(lastWord(noteLines[0])), y = (e.t + e.b) / 2;
+        const g = mark(arrow(e.r + 12, y, clampX(e.r + 92), y - 40, -0.12));
+        crooked.push(g); await draw(g, 420, instant);
+      },
+      async () => { // Brand pulls another: another arrow pulls down and away
+        await write(1, instant, live); if (!live()) return;
+        const e = boxOf(lastWord(noteLines[1])), y = (e.t + e.b) / 2;
+        const g = mark(arrow(e.r + 12, y + 4, clampX(e.r + 118), y + 16, 0.1));
+        crooked.push(g); await draw(g, 420, instant);
+      },
+      async () => { // Growth stalls in the gap: circle the gap, add a question mark; a seedling waits
+        await write(2, instant, live); if (!live()) return;
+        const e = boxOf(noteLines[2].querySelector('.gap'));
+        const cx = (e.l + e.r) / 2, cy = (e.t + e.b) / 2 + 2, rx = e.w / 2 + 12, ry = e.h / 2 + 2;
+        const ring = `M${cx + rx} ${cy} A${rx} ${ry} 0 1 1 ${cx + rx * 0.95} ${cy - ry * 0.35}`;
+        const q = `M${e.r + 22} ${cy - 12} Q${e.r + 34} ${cy - 22} ${e.r + 38} ${cy - 10} Q${e.r + 40} ${cy} ${e.r + 30} ${cy + 4} L${e.r + 30} ${cy + 9} M${e.r + 30} ${cy + 16} L${e.r + 30.5} ${cy + 17}`;
+        const g = mark([ring, q], { width: 2 });
+        crooked.push(g);
+        draw(P.seed, 500, instant); P.growthLabel.classList.add('on');
+        await draw(g, 520, instant);
+      },
+      async () => { // We bring them into line: the notes straighten, the gap closes
+        notes.classList.add('aligned');
+        crooked.forEach((g) => g.classList.add('gone'));
+        await write(3, instant, live); if (!live()) return;
+        await pause(250);
+      },
+      async () => { // so every move pushes the same way: a pen bracket gathers the notes and points one way
+        await write(4, instant, live); if (!live()) return;
+        sizeInk();
+        const top = boxOf(noteLines[0]), bot = boxOf(noteLines[2]);
+        const ends = noteLines.map((l) => boxOf(lastWord(l)).r);
+        const x = Math.max(...ends) + 16, y1 = top.t + 4, y2 = bot.b - 4, ym = (y1 + y2) / 2;
+        let g;
+        if (x + 100 <= W + room) {
+          g = mark([`M${x} ${y1} Q${x + 12} ${y1} ${x + 12} ${y1 + 14} L${x + 12} ${ym - 8} Q${x + 12} ${ym} ${x + 22} ${ym} Q${x + 12} ${ym} ${x + 12} ${ym + 8} L${x + 12} ${y2 - 14} Q${x + 12} ${y2} ${x} ${y2}`,
+            ...arrow(x + 28, ym, clampX(x + 100), ym, 0, 12)], { pen: true, width: 2.8, jitter: 0.8 });
+        } else { // no room on the right (phones): a pen rule down the margin instead
+          g = mark(arrow(-12, y1, -12, y2 + 18, 0, 10), { pen: true, width: 2.8, jitter: 0.8 });
+        }
+        await draw(g, 600, instant);
+      },
+      async () => { // That's when growth compounds: the seedling grows into a tall plant
+        await write(5, instant, live); if (!live()) return;
+        sketch.classList.add('is-grown');
+        await draw(P.plant, 900, instant);
+      },
+      async () => { // Every business has a missing link: the headline, and the mark sketched in pencil
+        sketch.classList.add('is-logo');
+        const drawing = draw(P.logoSketch, 1000, instant);
+        await write(6, instant, live); if (!live()) return;
+        await drawing;
+      },
+      async () => { // We find yours, and stay till it works: the mark is inked in the brand colours
+        sketch.classList.add('is-inked');
+        story.classList.add('is-done');
+        await write(7, instant, live); if (!live()) return;
+        await pause(900);
+      },
     ];
     for (const s of steps) {
       if (!live()) return;
       await s();
       if (!live()) return;
-      await pause(320);
+      await pause(160);
     }
     lines.forEach((l) => l.classList.remove('is-past'));
-    story.classList.add('is-done');
+    notes.classList.remove('no-anim');
+    finished = true;
     onDone();
   }
 
-  return { play, finish: () => play(true) };
+  let finished = false;
+  // the marks are placed from the words' positions, so redraw them if the layout changes
+  let resizeT = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeT);
+    resizeT = setTimeout(() => { if (finished) play(true); }, 200);
+  });
+  return {
+    play: () => { finished = false; return play(false); },
+    finish: () => play(true),
+    get done() { return finished; },
+  };
 }
 return createStory;
 })();
@@ -1140,8 +1245,8 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matc
 const canHover = window.matchMedia('(hover: hover)').matches;
 
 // =========================================================
-// Hero: a sketchbook story, written word by word, with a pencil sketch beside each line (js/story.js).
-// The buttons arrive when the Missing Link mark has been inked.
+// Hero: a sketchbook story in two voices (js/story.js). The buttons are there from the start;
+// a click on the story, a scroll or a key press skips straight to the finished page.
 // =========================================================
 const hero = $('.hero');
 const header = $('.site-header');
@@ -1152,11 +1257,20 @@ const tale = createStory({
   onDone: () => { hero.classList.add('is-done'); replay.hidden = false; },
 });
 setTimeout(() => header.classList.add('is-ready'), 200);
-const start = () => (reducedMotion ? tale.finish() : tale.play());
+setTimeout(() => hero.classList.add('cta-on'), reducedMotion ? 0 : 900);
+let skipped = false;
+const start = () => (reducedMotion || skipped ? tale.finish() : tale.play());
 // wait for the handwriting font, so the words do not change shape as they are written
 (document.fonts && document.fonts.load ? Promise.race([document.fonts.load('500 40px Caveat'), new Promise((r) => setTimeout(r, 1500))]) : Promise.resolve())
-  .then(() => setTimeout(start, reducedMotion ? 0 : 450));
+  .then(() => setTimeout(start, reducedMotion ? 0 : 350));
 replay.addEventListener('click', () => { replay.hidden = true; hero.classList.remove('is-done'); tale.play(); });
+
+// skip: once someone clicks the story, scrolls or presses a key, show the finished page
+const skip = () => { if (skipped || tale.done || hero.classList.contains('is-done')) return; skipped = true; tale.finish(); };
+hero.addEventListener('click', (e) => { if (!e.target.closest('a, button')) skip(); });
+window.addEventListener('wheel', skip, { passive: true, once: true });
+window.addEventListener('touchmove', skip, { passive: true, once: true });
+window.addEventListener('keydown', (e) => { if (['ArrowDown', 'PageDown', ' ', 'End'].includes(e.key)) skip(); }, { once: true });
 if (location.search.includes('debug')) window.tale = tale;
 
 

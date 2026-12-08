@@ -389,6 +389,7 @@ img, svg { max-width: 100%; }
 }
 
 /* ---------- showcase ---------- */
+.showcase-title { margin-bottom: var(--space-lg); }
 .showcase { display: grid; gap: var(--gap); }
 @media (min-width: 48rem) {
   .showcase { grid-template-columns: repeat(3, minmax(0, 1fr)); }

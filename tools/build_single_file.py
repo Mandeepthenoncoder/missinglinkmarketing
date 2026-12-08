@@ -2,7 +2,7 @@
 
 Run from anywhere:  python3 tools/build_single_file.py
 Inlines css/styles.css, js/story.js + js/main.js, the favicon and every image in assets/. The fonts
-and the showcase film still load from the web (the film from the live site), so the file needs an internet connection.
+and the showcase films still load from the web (the films from the live site), so the file needs an internet connection.
 """
 import base64, mimetypes, os, re
 
